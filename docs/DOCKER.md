@@ -49,7 +49,7 @@ services/docker/
 | `dns` | Pi-hole | DNS y bloqueo de anuncios |
 | `dashboard` | Heimdall | Panel de control |
 | `infra` | nginx | Proxy reverso |
-| `ai` | Hermes Agent | Agente de IA con dashboard web ([yoda](HARDWARE.md#yoda)) |
+| `ai` | Hermes Agent | Agente de IA con webapp ([yoda](HARDWARE.md#yoda)) |
 | `media-streaming` | Jellyfin | Streaming multimedia (rol `media`, [anton](HARDWARE.md#anton)) |
 | `media-download` | Transmission, Prowlarr, Sonarr, Radarr, Bazarr, Seerr, FlareSolverr | Descarga y gestión (rol `media`, [anton](HARDWARE.md#anton)) |
 | `monitoring` | cAdvisor, node-exporter | Exporters de métricas (yoda y anton) |
@@ -88,7 +88,7 @@ Todos los servicios exponen estado `healthy`/`unhealthy` en `docker ps` y en cAd
 | Jellyfin | compose | `curl -fsS http://localhost:8096/health` |
 | cAdvisor | embebido en la imagen | `wget .../healthz` |
 | node-exporter | compose | `wget http://localhost:9100/metrics` |
-| Hermes Agent | compose | socket a `127.0.0.1:9119` (la imagen no publica endpoint de salud propio) |
+| Hermes Agent | compose | socket a `127.0.0.1:9120` (la imagen no publica endpoint de salud propio) |
 | Prometheus | compose | `wget http://localhost:9090/-/healthy` |
 | Grafana | compose | `curl -fsS http://localhost:3000/api/health` |
 
@@ -146,15 +146,15 @@ Proxy reverso para los servicios web.
 
 ### Hermes Agent (ai)
 
-Agente de IA conversacional (Nous Research) con dashboard web propio.
+Agente de IA conversacional (Nous Research) con webapp propia (la Desktop en el navegador).
 
-- **Puertos:** `9119:9119` — dashboard web
+- **Puertos:** `9120:9120` — webapp servida por el gateway
 - **Volúmenes:** `$PATH_DATA/persistence/hermes` → `/opt/data` (config, sesiones, memoria, skills, logs)
-- **Modelo:** `opencode-go` (`model: opencode-go/<modelo>` en `config.yaml`); key en `OPENCODE_GO_API_KEY`
-- **Auth:** basic auth obligatorio (`HERMES_DASHBOARD_BASIC_AUTH_*`). La imagen falla cerrado en bind no-loopback sin proveedor de auth
+- **Modelo:** `opencode-go` (`model: {provider, default}` en `config.yaml`); key en `OPENCODE_GO_API_KEY`
+- **Auth:** basic auth obligatorio (`HERMES_DASHBOARD_BASIC_AUTH_*`, prefijo legado). La imagen falla cerrado en bind no-loopback sin proveedor de auth
 - **Sin `docker.sock`:** el agente no crea ni borra contenedores a propósito — el socket es root equivalente en el host
 - **Límites:** `memory: 2g`, `cpus: 2.0` (yoda comparte RAM con Pi-hole)
-- **Config:** seed en `services/docker/hermes/config/config.yaml` (copiado con `force: false`); una vez desplegado manda el runtime vía dashboard o `hermes config set`
+- **Config:** seed en `services/docker/hermes/config/config.yaml` (copiado con `force: false`); el rol garantiza `webapp.enabled`/`webapp.host` en runtime, el resto lo manda `hermes config set`
 - Operación (modelos, logs, upgrade de tag) en [`HERMES.md`](HERMES.md)
 
 ### Jellyfin (media-streaming)

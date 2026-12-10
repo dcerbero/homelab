@@ -2,7 +2,7 @@
 #
 # El rol `hermes` lo copia a $PATH_DATA/persistence/hermes/config.yaml SOLO si no
 # existe (`force: false`): el repo define el punto de partida y el runtime manda
-# después, porque el dashboard y `hermes config set` reescriben este archivo.
+# después, porque la webapp y `hermes config set` reescriben este archivo.
 # Cambiar el modelo en un Hermes ya desplegado requiere `hermes config set`.
 #
 # Desde v1.0.0 `model` es un mapping con `provider` y `default` (el string
@@ -12,3 +12,12 @@
 model:
   provider: opencode-go
   default: deepseek-v4.1-flash
+
+# Webapp: la UI web de v1.0.0, servida por el gateway (reemplaza al dashboard
+# deprecado de 9119). Dentro de Docker `host` debe ser 0.0.0.0 o el puerto
+# publicado no es alcanzable; con bind no-loopback exige proveedor de auth y el
+# que usamos es `basic` (HERMES_DASHBOARD_BASIC_AUTH_* del entorno).
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
