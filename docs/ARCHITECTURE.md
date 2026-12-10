@@ -106,7 +106,7 @@ Resumen de cómo se mueve el tráfico entre los servicios.
 - El resto de servicios publica sus puertos solo a **LAN/Tailscale** (ver [Puertos Expuestos](#puertos-expuestos)).
 
 ### IA (Hermes Agent)
-- **Hermes** ([yoda](HARDWARE.md#yoda), puerto `9119`) no entra por nginx: se consume directo desde la LAN/Tailscale con basic auth.
+- **Hermes** ([yoda](HARDWARE.md#yoda), webapp en `9120`) no entra por nginx: se consume directo desde la LAN/Tailscale con basic auth.
 - Sale a Internet hacia la API del proveedor de modelo (`opencode-go`). **No** tiene acceso al daemon de Docker ni al repo: no crea contenedores ni despliega nada.
 
 ### Media (descarga → biblioteca)
@@ -143,7 +143,7 @@ Resumen de cómo se mueve el tráfico entre los servicios.
 | 51413 (TCP/UDP) | Transmission Torrent | [anton](HARDWARE.md#anton) | LAN/Tailscale |
 | 9100 | node-exporter | [yoda](HARDWARE.md#yoda), [anton](HARDWARE.md#anton) | Solo LAN o Tailscale |
 | 9101 | cAdvisor | [yoda](HARDWARE.md#yoda), [anton](HARDWARE.md#anton) | Solo LAN o Tailscale |
-| 9119 | Hermes Agent (dashboard) | [yoda](HARDWARE.md#yoda) | Solo LAN o Tailscale (basic auth) |
+| 9120 | Hermes Agent (webapp) | [yoda](HARDWARE.md#yoda) | Solo LAN o Tailscale (basic auth) |
 | 9633 | smartctl-exporter | [anton](HARDWARE.md#anton) | Solo LAN o Tailscale |
 
 > [!NOTE]

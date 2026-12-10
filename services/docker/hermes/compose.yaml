@@ -1,6 +1,6 @@
 services:
   svcHermes:
-    image: nousresearch/hermes-agent:v0.23.4
+    image: nousresearch/hermes-agent:v1.0.0
     container_name: hermes
     profiles:
       - ai
@@ -10,8 +10,9 @@ services:
       - HERMES_UID=1000
       - HERMES_GID=1000
       - TZ=America/Bogota
-      # Dashboard web: con bind no-loopback el auth gate es obligatorio (falla cerrado).
-      - HERMES_DASHBOARD=1
+      # Webapp (UI nueva, servida por el gateway): con bind no-loopback el auth
+      # gate es obligatorio y falla cerrado. Las variables conservan el prefijo
+      # HERMES_DASHBOARD_ porque el proveedor `basic` de v1.0.0 las reutiliza.
       - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_USER}
       - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_PASSWORD}
       - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_SECRET}
@@ -21,7 +22,8 @@ services:
       # Único estado mutable: config, sesiones, memoria, skills y logs.
       - "${PATH_DATA}/persistence/hermes:/opt/data"
     ports:
-      - "9119:9119"
+      # Webapp del gateway (reemplaza al dashboard deprecado del 9119).
+      - "9120:9120"
     restart: unless-stopped
     deploy:
       resources:
@@ -29,8 +31,8 @@ services:
           memory: 2g
           cpus: "2.0"
     healthcheck:
-      # Sonda al puerto del dashboard: la imagen no publica un endpoint de salud propio.
-      test: ["CMD-SHELL", "python3 -c \"import socket; socket.create_connection(('127.0.0.1', 9119), 3)\""]
+      # Sonda al puerto de la webapp: la imagen no publica un endpoint de salud propio.
+      test: ["CMD-SHELL", "python3 -c \"import socket; socket.create_connection(('127.0.0.1', 9120), 3)\""]
       interval: 30s
       timeout: 5s
       retries: 3

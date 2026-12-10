@@ -16,6 +16,21 @@
     mode: "0644"
     force: false
 
+- name: Ensure webapp enabled in the runtime config (el seed es force false)
+  ansible.builtin.shell: |
+    cd {{ ansible_facts['env']['HOME'] }}/services/homelab/services/docker
+    PATH_DATA={{ PATH_DATA }} docker compose --profile ai run --rm -T --no-deps svcHermes \
+      sh -c 'hermes config set webapp.enabled true && hermes config set webapp.host 0.0.0.0'
+  environment:
+    OPENCODE_GO_API_KEY: "{{ OPENCODE_GO_API_KEY }}"
+    HERMES_DASHBOARD_USER: "{{ HERMES_DASHBOARD_USER }}"
+    HERMES_DASHBOARD_PASSWORD: "{{ HERMES_DASHBOARD_PASSWORD }}"
+    HERMES_DASHBOARD_SECRET: "{{ HERMES_DASHBOARD_SECRET }}"
+  # Idempotente por valor: reescribe config.yaml con las mismas claves. Se hace
+  # en un one-off container ANTES de arrancar el gateway para que la webapp
+  # (9120) esté activa en el primer boot, sin depender de un reinicio posterior.
+  changed_when: false
+
 - name: Start hermes service
   ansible.builtin.shell: |
     cd {{ ansible_facts['env']['HOME'] }}/services/homelab/services/docker
@@ -28,8 +43,8 @@
   register: hermes_result
   changed_when: hermes_result.stdout is search("Created|Started|Recreated")
 
-- name: Wait for hermes dashboard port
+- name: Wait for hermes webapp port
   ansible.builtin.wait_for:
     host: 127.0.0.1
-    port: 9119
+    port: 9120
     timeout: 120
