@@ -1,6 +1,6 @@
 services:
   svcHermes:
-    image: nousresearch/hermes-agent:v0.23.4
+    image: nousresearch/hermes-agent:v1.0.0
     container_name: hermes
     profiles:
       - ai

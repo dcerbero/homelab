@@ -41,7 +41,8 @@ Dos capas que no hay que confundir:
 Consecuencia práctica: cambiar el seed en el repo **no** afecta a un Hermes ya desplegado. Para cambiarlo de verdad:
 
 ```bash
-docker exec hermes hermes config set model opencode-go/<modelo>
+docker exec hermes hermes config set model.provider opencode-go
+docker exec hermes hermes config set model.default <modelo>
 docker restart hermes
 ```
 
@@ -64,15 +65,18 @@ En `ansible/.env` (gitignored):
 Valor inicial del seed:
 
 ```yaml
-model: opencode-go/deepseek-v4.1-flash
+model:
+  provider: opencode-go
+  default: deepseek-v4.1-flash
 ```
 
-Formato `<proveedor>/<modelo>`. `opencode-go` usa **namespace plano** (el id es `deepseek-v4.1-flash`, no `vendor/modelo`) y se autentica con `OPENCODE_GO_API_KEY`. La lista de modelos disponibles depende del plan contratado.
+Desde v1.0.0 `model` es un mapping: `provider` elige el proveedor y `default` el id. `opencode-go` usa **namespace plano** (el id es `deepseek-v4.1-flash`, no `vendor/modelo`) y se autentica con `OPENCODE_GO_API_KEY`. La lista de modelos disponibles depende del plan contratado.
 
 Para cambiarlo en un despliegue existente (el seed no se reaplica):
 
 ```bash
-docker exec hermes hermes config set model opencode-go/<modelo>
+docker exec hermes hermes config set model.provider opencode-go
+docker exec hermes hermes config set model.default <modelo>
 docker restart hermes
 ```
 
@@ -109,10 +113,13 @@ docker exec hermes hermes logs --follow        # logs internos del agente
 
 ## Actualizar
 
-La imagen está pinneada (`nousresearch/hermes-agent:v0.23.4`). Actualizar = cambiar el tag en `services/docker/hermes/compose.yaml`, commit y `bash run.sh yoda --tags hermes`. `preflight` valida que el tag exista y tenga variante `arm64`.
+La imagen está pinneada (`nousresearch/hermes-agent:v1.0.0`). Actualizar = cambiar el tag en `services/docker/hermes/compose.yaml`, commit y `bash run.sh yoda --tags hermes`. `preflight` valida que el tag exista y tenga variante `arm64`.
 
 > [!NOTE]
 > `hermes update` **no** sirve para actualizar la aplicación dentro del contenedor: la imagen es inmutable (`/opt/hermes` es de sólo lectura). La única vía es cambiar el tag y recrear.
+
+> [!IMPORTANT]
+> El seed de `config.yaml` **no** se reaplica (`force: false`): al subir de versión, el `config.yaml` de yoda conserva el formato de la versión anterior y Hermes lo migra en el primer arranque. Revisar `docker logs hermes` por avisos de configuración tras el salto.
 
 ## Límites de seguridad
 

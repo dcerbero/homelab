@@ -3,8 +3,12 @@
 # El rol `hermes` lo copia a $PATH_DATA/persistence/hermes/config.yaml SOLO si no
 # existe (`force: false`): el repo define el punto de partida y el runtime manda
 # después, porque el dashboard y `hermes config set` reescriben este archivo.
-# Cambiar el modelo en un Hermes ya desplegado requiere `hermes config set model`.
+# Cambiar el modelo en un Hermes ya desplegado requiere `hermes config set`.
 #
-# Formato: <proveedor>/<modelo>. `opencode-go` usa namespace plano
-# (deepseek-v4.1-flash, no vendor/modelo) y se autentica con OPENCODE_GO_API_KEY.
-model: opencode-go/deepseek-v4.1-flash
+# Desde v1.0.0 `model` es un mapping con `provider` y `default` (el string
+# "proveedor/modelo" de v0.x ya no es la forma documentada). `opencode-go` usa
+# namespace plano (`deepseek-v4.1-flash`, no `vendor/modelo`) y se autentica con
+# OPENCODE_GO_API_KEY.
+model:
+  provider: opencode-go
+  default: deepseek-v4.1-flash
